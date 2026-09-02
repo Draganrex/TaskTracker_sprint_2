@@ -1,12 +1,13 @@
 import java.util.HashMap;
 import java.util.Objects;
 
-public class Manager {
-    private int startTaskNumber = 1; // task num for 1st task, will incr by each new task
-    HashMap<Integer, SimpleTasks> simpleTaskTable = new HashMap<>();
-    HashMap<Integer, SubTasks> subTaskTable = new HashMap<>();
-    HashMap<Integer, EpicTasks> epicTaskTable = new HashMap<>();
+public class InMemeoryTaskManager implements TaskManager {
+    private static int startTaskNumber = 1; // task num for 1st task, will incr by each new task
+    static HashMap<Integer, SimpleTasks> simpleTaskTable = new HashMap<>();
+    static HashMap<Integer, SubTasks> subTaskTable = new HashMap<>();
+    static HashMap<Integer, EpicTasks> epicTaskTable = new HashMap<>();
 
+    @Override
     public int addSimpleTask (String taskName, String taskDescription) {
         int taskID = startTaskNumber;
         SimpleTasks newSimpleTask = new SimpleTasks(taskName, taskDescription, taskID);
@@ -18,6 +19,7 @@ public class Manager {
         return startTaskNumber;
     }
 
+    @Override
     public int addEpicTask (String taskName, String taskDescription) {
         int taskID = startTaskNumber;
         EpicTasks newEpicTask = new EpicTasks(taskName, taskDescription, taskID);
@@ -29,7 +31,8 @@ public class Manager {
         return startTaskNumber;
     }
 
-    public int addSubTask (String taskName, String taskDescription, Integer epicTaskID, String epicTaskOf) {
+    @Override
+    public int addSubTask(String taskName, String taskDescription, Integer epicTaskID, String epicTaskOf) {
         int taskID = startTaskNumber;
         SubTasks newSubTask = new SubTasks(taskName, taskDescription, taskID, epicTaskID, epicTaskOf);
         subTaskTable.put(taskID, newSubTask);
@@ -42,7 +45,8 @@ public class Manager {
         setStartTaskNumber(newTaskNumber);
         return startTaskNumber;
     }
-    
+
+    @Override
     public void getTasksList () {
         System.out.println("1. Простые задачи.");
         if (simpleTaskTable.isEmpty()) {
@@ -71,6 +75,7 @@ public class Manager {
         }
     }
 
+    @Override
     public int clearAllTaskTables () {
         simpleTaskTable.clear();
         subTaskTable.clear();
@@ -81,6 +86,7 @@ public class Manager {
         return startTaskNumber;
     }
 
+    @Override
     public void getTaskInfo (int taskNumber) {
         if (simpleTaskTable.containsKey(taskNumber)) {
             System.out.println(simpleTaskTable.get(taskNumber));
@@ -95,13 +101,12 @@ public class Manager {
         }
     }
 
-    //try to change from "static" to non-static (if breaks - turn back)
+    @Override
     public void removeTask (int taskNumber) {
         if (simpleTaskTable.containsKey(taskNumber)) {
             System.out.println("Простая задача с ID-номером: " + simpleTaskTable.get(taskNumber).taskID
                     + ", под названием: " + simpleTaskTable.get(taskNumber).taskName + " удалена.");
             simpleTaskTable.remove(taskNumber);
-            System.out.println(simpleTaskTable.get(taskNumber));
         } else if (subTaskTable.containsKey(taskNumber)) {
             System.out.println("Подзадача с ID-номером: " + subTaskTable.get(taskNumber).taskID
                     + ", под названием: " + subTaskTable.get(taskNumber).taskName
@@ -127,6 +132,7 @@ public class Manager {
         }
     }
 
+    @Override
     public void changeTask (int taskNumber) {
         String taskName;
         String taskDescription;
@@ -179,15 +185,15 @@ public class Manager {
         }
     }
 
-    public void changeEpicTaskStatus (EpicTasks epicTasks) {
+    private void changeEpicTaskStatus (EpicTasks epicTasks) {
         int count = checkSubTasksList(epicTasks) * 2;
         int coinToChangeStatus = 0;
         String taskStatus = epicTasks.getTaskStatus(); //getter
         for (SubTasks subTasks : subTaskTable.values()) {
             if (subTasks.epicPartOfID == epicTasks.taskID) {
-                if (subTasks.getTaskStatus() == "IN_PROGRESS") { //getter
+                if (Objects.equals(subTasks.getTaskStatus(), "IN_PROGRESS")) { //getter
                     coinToChangeStatus += 1;
-                } else if (subTasks.getTaskStatus() == "DONE") { //getter
+                } else if (Objects.equals(subTasks.getTaskStatus(), "DONE")) { //getter
                     coinToChangeStatus += 2;
                 }
             }
@@ -231,7 +237,7 @@ public class Manager {
         }
     }
 
-    public void changeSubTasksList (EpicTasks epicTasks, int taskNumber) {
+    private void changeSubTasksList (EpicTasks epicTasks, int taskNumber) {
         for (int i = 1; i < startTaskNumber; i++) {
             if (subTaskTable.containsKey(i)) {
                 if (subTaskTable.get(i).epicPartOfID == taskNumber) {
@@ -246,7 +252,7 @@ public class Manager {
         }
     }
 
-    private int checkSubTasksList (EpicTasks epicTasks) {
+    private int checkSubTasksList(EpicTasks epicTasks) {
         int countOfSubTasks = 0;
         for (SubTasks subTasks : subTaskTable.values()) {
             if (Objects.equals(subTasks.epicPartOfID, epicTasks.taskID)) {
@@ -275,7 +281,7 @@ public class Manager {
         }
     }
 
-    private void setStartTaskNumber (int startTaskNumber) {
-        this.startTaskNumber = startTaskNumber;
+    private static void setStartTaskNumber (int startTaskNumber) {
+        InMemeoryTaskManager.startTaskNumber = startTaskNumber;
     }
 }

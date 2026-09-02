@@ -1,4 +1,6 @@
-public class SubTasks extends SimpleTasks {
+import java.io.Serializable;
+
+public class SubTasks extends SimpleTasks implements Serializable {
     private String taskType = "Sub-task";
     String epicPartOf;
     int epicPartOfID;

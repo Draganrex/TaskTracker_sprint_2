@@ -1,4 +1,6 @@
-public class EpicTasks extends SimpleTasks {
+import java.io.Serializable;
+
+public class EpicTasks extends SimpleTasks implements Serializable {
     private String taskType = "Epic task";
 
     public EpicTasks (String taskName, String taskDescription, Integer taskID) {

@@ -1,4 +1,6 @@
-public class SimpleTasks {
+import java.io.Serializable;
+
+public class SimpleTasks implements Serializable {
     String taskName;
     private String taskType = "Simple";
     String taskDescription;

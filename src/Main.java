@@ -1,12 +1,19 @@
+import java.io.IOException;
 import java.util.Scanner;
 
 public class Main {
-    public static void main (String[] args) {
-        Manager manager = new Manager();
+    public static void main (String[] args) throws IOException {
+        InMemeoryTaskManager manager = new InMemeoryTaskManager();
+
+        try {
+            AccountManager.printAccountMenu();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+        AccountManager.accountMenu();
 
         printMenu();
         int menuPoint = checkIfDigit();
-        System.out.println();
 
         while (menuPoint != 0) {
             switch (menuPoint) {
@@ -32,12 +39,10 @@ public class Main {
                             \
                             3 - подзадача (входит в состав эпической задачи);""");
                     int taskType = checkIfDigit();
-                    System.out.println();
 
                     while (taskType < 1 || taskType > 3) {
                         System.out.println("Ошибка: некорректный вариант. Повторите попытку ввода.");
                         taskType = checkIfDigit();
-                        System.out.println();
                     }
 
                     switch (taskType) {
@@ -58,13 +63,11 @@ public class Main {
                             } else {
                                 System.out.println("Укажите номер эпической задачи.");
                                 int epicTaskID = checkIfDigit();
-                                System.out.println();
 
                                 while (!manager.epicTaskTable.containsKey(epicTaskID)) {
                                     System.out.println("Ошибка: эпической задачи с указанным номером не существует."
                                             + '\n' + " Повторите попытку ввода.");
                                     epicTaskID = checkIfDigit();
-                                    System.out.println();
                                 }
                                 taskName = writeTaskName();
                                 taskDescription = writeTaskDescription();
@@ -77,25 +80,41 @@ public class Main {
                 break;
                 default: System.out.println("Ошибка: некорректный вариант. Повторите попытку ввода.");
             }
+
+            if (!AccountManager.accountName.equals(null)) {
+                TaskMapBuffer buffer = new TaskMapBuffer(InMemeoryTaskManager.simpleTaskTable,
+                        InMemeoryTaskManager.subTaskTable, InMemeoryTaskManager.epicTaskTable);
+                buffer.saveProgress();
+            }
+
             System.out.println();
             printMenu();
             menuPoint = checkIfDigit();
-            System.out.println();
         }
         System.out.println();
         System.out.println("Программа завершена.");
     }
 
     private static void printMenu () {
-        System.out.println("Выберите соответствующий вариант в меню*:");
-        System.out.println("1 - Получить список всех задач.");
-        System.out.println("2 - Удалить все существующие задач.");
-        System.out.println("3 - Получить информацию о задаче по идентификатору.");
-        System.out.println("4 - Создать задачу.");
-        System.out.println("5 - Обновить задачу по идентификатору.");
-        System.out.println("6 - Удалить задачу по идентификатору.");
-        System.out.println("0 - Выйти из приложения.");
-        System.out.println("* выбор осуществляется посредством ввода чисел, стоящих напротив интересующего варианта");
+        System.out.println("""
+                Выберите соответствующий вариант в меню*:
+                \
+                1 - Получить список всех задач.
+                \
+                2 - Удалить все существующие задач.
+                \
+                3 - Получить информацию о задаче по идентификатору.
+                \
+                4 - Создать задачу.
+                \
+                5 - Обновить задачу по идентификатору.
+                \
+                6 - Удалить задачу по идентификатору.
+                \
+                0 - Выйти из приложения.
+                \
+                * выбор осуществляется посредством ввода чисел, стоящих напротив интересующего варианта, в консоль.
+                """);
     }
 
     public static Integer checkIfDigit () {
@@ -108,6 +127,7 @@ public class Main {
                 number = Integer.parseInt(a);
                 isValid = true;
             } catch (NumberFormatException e) {
+                System.out.println(e.getMessage());
                 System.out.println("Ошибка: введено не число либо введенное значение выходит за пределы диапазона."
                         + "\n" + "Повторите попытку ввода.");
             }
@@ -130,7 +150,7 @@ public class Main {
     }
 
     //add manager variable to argument of method, replace Manager to manager links
-    public static void makeOperationToTask (int menuPoint, Manager manager) {
+    public static void makeOperationToTask (int menuPoint, InMemeoryTaskManager manager) {
         int taskNumber;
         if (manager.simpleTaskTable.isEmpty() && manager.subTaskTable.isEmpty()
         && manager.epicTaskTable.isEmpty()) {
